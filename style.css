@@ -1,0 +1,624 @@
+/* Look of https://users.cg.tuwien.ac.at/~hiroyuki/MM/ (static/css/index.css and
+   custom.css there): colours, Inter, button and link behaviour, radii, shadows. */
+:root {
+  --ink: #000;
+  --primary: #100aaa;
+  --accent: #ff7f00;
+  --bg: #fff;
+  --bg2: #fafaff;
+  --bg3: #f2f2ff;
+  --line: #dedcfd;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --radius: 12px;
+  --ease: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --mono: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --boxh: clamp(380px, calc(var(--vh) - 300px), 1400px);
+  --vh: 100vh;     /* height of the window; on phones the part the browser's bars leave free (below) */
+  --ind: 14px;     /* sidebar: indent of one level */
+  --side: 336px;   /* width of the sidebar */
+  --pad: 24px;     /* one horizontal inset: top bar, sidebar text, main area */
+}
+@supports (height: 100dvh) { :root { --vh: 100dvh; } }
+/* Mathematics is typeset by KaTeX during the build (katex.min.css, fonts/). Where a label
+   must stay plain text, as in the tabs of the viewer, a Greek letter is still drawn in
+   the italic of KaTeX's math font: this face covers the Greek letters only. */
+@font-face {
+  font-family: MathGreek; font-style: normal; font-weight: 100 900;
+  src: url(fonts/KaTeX_Math-Italic.woff2) format("woff2");
+  unicode-range: U+0391-03A9, U+03B1-03C9, U+03D1, U+03D5, U+03D6, U+03F1, U+03F5;
+}
+.katex-display { margin: 0.5em 0; overflow-x: auto; overflow-y: hidden; }
+.katex-display.fleqn > .katex { padding-left: 0; }  /* KaTeX's default indent is 2em; the author wants none */
+.katex.strong { font-weight: 700; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  font: 16px/1.6 MathGreek, Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink); background: var(--bg);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: var(--primary); text-decoration: none; }
+code, .mono { font-family: var(--mono); font-size: .9em; }
+.caption code { background: var(--bg3); padding: .05em .3em; border-radius: 4px; }
+
+/* top bar */
+/* Title and authors stand on one baseline; logo and buttons are centred on the line.
+   The title block is as wide as the sidebar, so the authors start where the main area starts. */
+.top {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px var(--pad);
+  padding: 10px var(--pad); border-bottom: 1px solid var(--line); flex: none;
+}
+.brand { display: flex; align-items: baseline; gap: 12px; color: var(--ink); min-width: calc(var(--side) - var(--pad)); }
+.brand img { display: block; align-self: center; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1)); }
+.brandtext {   /* line as high as the logo: the text is centred on it and still gives the baseline */
+  font-size: 26px; font-weight: 700; line-height: 46px; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.authors { margin: 0; font-size: 15px; flex: 1 1 320px; }
+/* links with the underline that grows on hover, as for the authors of the project page */
+.authors a { position: relative; font-weight: 600; transition: var(--ease); }
+.authors a::after {
+  content: ""; position: absolute; left: 0; bottom: -2px; width: 0; height: 2px;
+  background: var(--accent); transition: var(--ease);
+}
+.authors a:hover::after { width: 100%; }
+/* mark and note of the paper for the joint first authors */
+.amark { font-size: 0.8em; line-height: 0; margin-left: 1px; font-weight: 600; color: var(--ink); cursor: default; }
+.anote { font-size: 0.87em; font-weight: 400; color: #555; white-space: nowrap; }
+.shownames .anote { display: block; margin-top: 4px; }   /* slideshow: on its own line, as on the poster */
+.links { display: flex; flex-wrap: wrap; gap: 8px; align-self: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #000; color: #fff; font-weight: 600; font-size: 15px; line-height: 1.5;
+  padding: 6px 15px; border-radius: var(--radius); white-space: nowrap;
+  box-shadow: var(--shadow-md); transition: var(--ease);
+}
+.btn:hover { background: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.btn:active { transform: translateY(0); box-shadow: var(--shadow-md); }
+.ico { width: 1em; height: 1em; fill: currentColor; flex: none; }
+.navtoggle { display: none; align-self: center; }
+.tu { align-self: center; flex: none; line-height: 0; }
+/* the signet has the shadow of the buttons; the radius is that of its artwork (a tenth of the side) */
+.tu img { display: block; border-radius: 10%; box-shadow: var(--shadow-md); }
+/* Below 1550 px title, authors, buttons and signet do not fit on one row with the
+   authors on two lines (measured with the note on the joint first authors). The authors then stand above the buttons, both starting where
+   the main area starts, so the space above the authors equals the space under the
+   buttons. Down to 1180 px the buttons fit beside the signet: title block and signet are
+   centred on the two rows. Below that the buttons also use the width under the signet,
+   and title block and signet stand at the top next to the authors (two lines there). */
+@media (min-width: 861px) and (max-width: 1549px) and (min-height: 561px) {
+  .top {
+    display: grid; grid-template-columns: calc(var(--side) - var(--pad)) 1fr auto;
+    grid-template-areas: "brand authors tu" "brand links tu"; align-items: center; gap: 7px var(--pad);
+  }
+  .brand { grid-area: brand; min-width: 0; }
+  .authors { grid-area: authors; }
+  .links { grid-area: links; }
+  .tu { grid-area: tu; }
+}
+@media (min-width: 861px) and (max-width: 1179px) and (min-height: 561px) {
+  .top { grid-template-areas: "brand authors tu" "brand links links"; }
+  .brand, .tu { align-self: start; }
+}
+
+/* layout */
+.body { display: flex; flex: 1; min-height: 0; }
+.side {
+  width: var(--side); flex: none; overflow-y: auto; background: var(--bg2);
+  border-right: 1px solid var(--line); padding: 6px 0 28px; font-size: 15px; line-height: 1.45;
+}
+main { flex: 1; min-width: 0; overflow-y: auto; padding: 18px var(--pad) 34px; container: main / inline-size; }
+
+/* sidebar */
+/* Level 1: bold, and only level 1 is bold. Each name is a link (a page, or the first entry
+   of the group); the current page is marked like a current entry. */
+.side h2 { font-size: 15px; font-weight: 700; margin: 12px 0 2px; border-left: 3px solid transparent; }
+.side h2 a.navtop { display: block; padding: 4px 12px 4px calc(var(--pad) - 3px); color: var(--ink); transition: background 0.2s, color 0.2s; }
+.side h2 a.navtop:hover { background: var(--bg3); color: var(--primary); }
+.side h2.cur { background: var(--bg3); border-left-color: var(--accent); }
+.side h2.cur a.navtop:hover { background: var(--line); }
+.side ul { list-style: none; margin: 0; padding: 0; }
+/* keyboard focus: a ring inside the row (the sidebar clips what lies outside); none after a click */
+.side a:focus { outline: none; }
+.side a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+/* a small label over a kind of entries inside a group (demos: materials, metalogs) */
+/* Indentation: level 1 at the inset of the page, every further level one step (--ind) in,
+   whatever the entry is (demo or figure). A small label stands at the depth of the
+   entries it heads: .band over entries of level 2, .grp over sub-entries of level 3. */
+.side .band { margin: 6px var(--pad) 1px calc(var(--pad) + var(--ind)); font-size: 12px; color: #555; }
+.side a.fig {
+  display: flex; align-items: baseline; gap: 8px; padding: 4px 12px 4px calc(var(--pad) - 3px + var(--ind));
+  color: var(--ink); border-left: 3px solid transparent; transition: background 0.2s, color 0.2s;
+}
+.side a.fig:hover, .side a.sub:hover { background: var(--bg3); color: var(--primary); }
+/* The current entry with its sub-entries is one block: one background and one accent bar
+   over its whole height. The bar is the border of the list item, so no background of an
+   entry (hover, selected sub-entry) can cover it. */
+.side li.cur { background: var(--bg3); border-left: 3px solid var(--accent); }
+.side li.cur a.fig, .side li.cur a.sub { border-left-width: 0; }
+.side li.cur a.fig:hover, .side li.cur a.sub:hover { background: var(--line); }
+.side .num { flex: none; width: 52px; font-variant-numeric: tabular-nums; }
+.side .ttl { flex: 1; }
+.side .caret { flex: none; width: 10px; font-size: 10px; color: #555; transition: transform .2s; }
+.side li.open > a.fig .caret { transform: rotate(90deg); }
+.side li.cur > a.fig { color: var(--ink); }
+.side ul.subs { display: none; padding: 2px 0 6px; }
+.side li.open > ul.subs { display: block; }
+.side .grp { margin: 6px var(--pad) 1px calc(var(--pad) + 2 * var(--ind)); font-size: 12px; color: #555; }
+.side li.cur .grp { margin-left: calc(var(--pad) + 2 * var(--ind) - 3px); }   /* the current entry has its bar on the left */
+.side a.sub {
+  display: block; padding: 2px 10px 2px calc(var(--pad) - 3px + 2 * var(--ind)); font-size: 13.5px; color: var(--ink);
+  border-left: 3px solid transparent; overflow-wrap: anywhere; transition: background 0.2s, color 0.2s;
+}
+.side a.sub.mono { font-size: 12px; }
+.side a.sub.cur, .side li.cur a.sub.cur:hover { background: var(--line); color: var(--ink); }
+
+/* main */
+/* The heading of an entry: the title, under it the name of the entry as a subtitle (a
+   material, a view, an edit), and the buttons to the right of the title. */
+.fighead {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title tools" "sub tools";
+  align-items: start; gap: 0 14px; margin: 0 0 12px;      /* 12 px to the box, with or without a subtitle */
+}
+/* the text of the button "Controls" */
+.helppop {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 6; max-width: min(380px, 100%); padding: 8px 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-md); font-size: 13.5px; line-height: 1.45; color: #333;
+}
+.helppop[hidden] { display: none; }
+.fighead h1 { grid-area: title; font-size: 26px; font-weight: 700; line-height: 1.2; margin: 0; }
+.fighead .sel { grid-area: sub; margin-top: 4px; font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.headright { grid-area: tools; justify-self: end; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; font-size: 14px; }
+/* with a subtitle the image box is lower by its line, so what follows stays where it is */
+.fighead.sub ~ .viewwrap #viewer, .fighead.sub ~ .vecbox { height: calc(var(--boxh) - 26px); }
+.step { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.step a, .toggle {
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 3px 13px; font: inherit; cursor: pointer;
+  color: var(--ink); font-weight: 600; background: var(--bg); box-shadow: var(--shadow-sm); transition: var(--ease);
+}
+.step a:hover, .toggle:hover { background: var(--bg2); border-color: var(--primary); color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.toggle[aria-pressed="true"], .toggle[aria-pressed="true"]:hover { background: #000; border-color: #000; color: #fff; }
+.step a.off { visibility: hidden; }
+/* buttons that show an icon: split view, previous, next (the name is in title and aria-label) */
+.step a, .toggle.ib { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 30px; padding: 0; }
+.step a svg, .toggle.ib svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the summary page */
+.page { max-width: 64em; }
+.page .lead { margin: 0 0 18px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 230px)); gap: 14px; margin: 0 0 24px; }
+.tile {
+  display: flex; flex-direction: column; overflow: hidden; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); transition: var(--ease);
+}
+.tile:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.tile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--bg3); }
+.tile b { padding: 9px 10px 10px; font-size: 14px; }     /* (five in a row are 194 px wide: the longest name stays on one line) */
+.page h2 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+.page dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 0 22px; font-size: 14.5px; line-height: 1.5; }
+.page dt { font-weight: 700; }
+.page dd { margin: 0; }
+/* the page of all fitted materials */
+.page.gallery { max-width: none; }
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px 10px; margin: 0 0 24px; }
+.gcell { display: block; min-width: 0; color: var(--ink); }
+.gcell img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; background: var(--bg3); }
+.gcell span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.gcell span.mono { font-size: 11px; }
+.gcell:hover span { color: var(--primary); }
+.reslist { list-style: none; margin: 0; padding: 0; }
+.reslist li { margin: 0 0 8px; }
+.reslist .extmark { font-size: 12px; color: #555; }
+@container main (max-width: 520px) {
+  .page dl { grid-template-columns: 1fr; gap: 0; }
+  .page dd { margin: 0 0 8px; }
+  .tiles { gap: 8px; }
+  .tile b { padding: 7px 8px 8px; font-size: 13.5px; }
+}
+@container main (max-width: 1000px) {    /* five tiles: three and two, so that their names fit ... */
+  .tiles { grid-template-columns: repeat(3, minmax(0, 230px)); }
+}
+@container main (max-width: 700px) {     /* ... and in two columns in a narrow window */
+  .tiles { grid-template-columns: repeat(2, minmax(0, 230px)); }
+}
+
+/* the three kinds of content box */
+#viewer, .vecbox, .videobox {
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-md);
+}
+/* JERI positions itself absolutely: the viewer box must be the containing block */
+#viewer { position: relative; height: var(--boxh); }
+/* split view: two JERI viewers side by side; app.js keeps their zoom and pan equal */
+#viewer.split { display: flex; gap: 3px; background: #2b2b2b; }
+#viewer .half { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; }
+/* touch: one finger scrolls the page, the page script takes two fingers (zoom) and the
+   finger on a zoomed figure; the browser's own pinch and double-tap zoom are off here */
+.vecbox { position: relative; height: var(--boxh); background: #fff; cursor: grab; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#viewer canvas { touch-action: pan-x pan-y; -webkit-touch-callout: none; }
+/* setting "one finger always moves the image": the browser does not scroll from the image */
+body.finger-always .vecbox, body.finger-always #viewer canvas { touch-action: none; }
+.vecbox.drag { cursor: grabbing; }
+.vecbox img { position: absolute; max-width: none; visibility: hidden; -webkit-user-drag: none; }
+.videobox { background: #000; display: flex; justify-content: center; }
+.videobox video { display: block; max-width: 100%; max-height: clamp(380px, calc(var(--vh) - 210px), 1400px); aspect-ratio: 16 / 9; }
+
+/* JERI 1.1.0 with the fonts and the accent colour of the page. JERI styles itself with
+   styled-components: .sc-htoDjs viewer, .sc-bZQynM tab row, .sc-EHOje tab, .gjDJFD
+   selected tab, .sc-gzVnrw key number. It draws the area around the image itself
+   (#404040), so the tab row takes that colour; its own highlight is teal #7DC6C6. */
+#viewer .sc-htoDjs { background-color: #404040; color: #fff; font-size: 14.5px; outline: none; }
+#viewer .sc-bZQynM { background: #404040; border-color: #2b2b2b; padding: 6px 8px; gap: 4px; flex-wrap: wrap; }
+#viewer .sc-bZQynM:first-child { border-top: 0; }
+#viewer a.sc-EHOje {
+  color: #e6e6e6 !important; background: transparent; border-radius: 8px; font-weight: 500;
+  padding: .25em 1.25em .25em .75em; transition: background 0.2s, color 0.2s;
+}
+#viewer a.sc-EHOje:hover { background: rgba(255, 255, 255, 0.14); color: #fff !important; }
+#viewer a.sc-EHOje.gjDJFD, #viewer a.sc-EHOje.gjDJFD:hover { background: var(--accent); color: #000 !important; font-weight: 600; }
+#viewer .sc-gzVnrw { color: inherit; opacity: .8; font-weight: 600; font-size: .68em; top: .15em; right: .45em; }
+
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; margin: 12px 0 0; font-size: 13.5px; line-height: 1.45; color: #333; }
+.under:empty { display: none; }
+.bar { display: flex; align-items: center; gap: 7px; }
+.bar img { width: 220px; height: 12px; display: block; border: 1px solid #999; }
+.caption:empty, .intro:empty { display: none; }
+/* the description of a demo, under its heading: set like a caption */
+.intro { max-width: 62em; margin: 0 0 12px; }
+.caption { max-width: 62em; margin: 14px 0 0; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.caption b { font-weight: 700; }
+.err { padding: 30px 0; }
+/* "Loading ..." while the page data is fetched: only if that takes longer than 0.8 s */
+.startnote { margin: 0; padding: 30px 0; color: #555; opacity: 0; animation: startnote 0s 0.8s forwards; }
+@keyframes startnote { to { opacity: 1; } }
+
+/* interactive demos (demos.js) */
+.demo { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md); background: #fff; padding: 16px 20px 16px; }
+.demo h3 { font-size: 15px; font-weight: 700; margin: 0 0 8px; text-align: center; }
+.demo h3.ha { color: #2f66a3; }
+.demo h3.hb { color: #17897a; }
+/* the columns are as high as the grid, so the dashed lines between them have one length */
+.dgrid { display: grid; gap: 10px 22px; align-items: stretch; }
+.dgrid.three { grid-template-columns: minmax(250px, 300px) 1fr 1fr; }
+.dgrid.sides { grid-template-columns: minmax(240px, 290px) 1fr minmax(240px, 290px); }
+.dgrid.tri { grid-template-columns: 1fr 1fr; }
+.dgrid.tri .dcol { display: flex; flex-direction: column; justify-content: center; }
+.dcol { min-width: 0; }
+.dcol + .dcol { border-left: 1px dashed #c9c7e6; padding-left: 22px; }
+.dplot { display: block; width: 100%; height: clamp(250px, calc(var(--vh) - 470px), 520px); }
+.dplot.tall { height: clamp(250px, calc(var(--vh) - 500px), 520px); }
+/* (the description of this demo has three lines in a window 1280 px wide) */
+.dgrid.sides .dplot { height: clamp(220px, calc(var(--vh) - 500px), 520px); }
+.dplot.tri { height: clamp(320px, calc(var(--vh) - 380px), 540px); cursor: crosshair; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.coefs { display: flex; flex-direction: column; gap: 7px; padding-top: 14px; }
+.coef { display: grid; grid-template-columns: 40px 58px 28px 1fr 22px; align-items: center; gap: 4px; font-size: 14px; }
+.coef .cname, .icoef, .tname { white-space: nowrap; }      /* a typeset label stays on one line */
+.coef .cval { text-align: right; }
+.cmin, .cmax { color: #555; font-size: 12.5px; }
+.cmin { text-align: right; }
+.coef input { width: 100%; margin: 0; accent-color: var(--accent); }
+.coef.ca input { accent-color: #3b7cc4; }
+.coef.cb input { accent-color: #17897a; }
+.dbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; }
+.dgrid ~ .dbar, .dwarn ~ .dbar { margin: 12px 0 0; }
+.dlabel { font-weight: 600; margin-right: 4px; }
+.dbar.pre { justify-content: center; gap: 6px; margin: 0; font-size: 13px; }
+.dbar.pre .toggle { padding: 2px 9px; }
+.dinfo { font-size: 13.5px; line-height: 1.45; color: #333; margin: 10px 0 0; }
+.dbar .dinfo { margin: 0; }
+/* The warning keeps the room of one line while it is not shown (a line with a formula is
+   a little higher than a plain one), and the text under the fitting plot keeps the room
+   of three lines, its length for the longest target: nothing moves when a text appears
+   or another target is chosen. */
+.dwarn { visibility: hidden; margin: 10px 0 0; min-height: 1.65em; font-size: 13.5px; line-height: 1.45; font-weight: 600; color: #b3261e; }
+.dwarn.on { visibility: visible; }
+.dinfo.keep { min-height: 4.8em; }
+/* a slider row: the label has a fixed width, so the slider does not move when its number gets longer */
+.interp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 12px; margin-top: 12px; font-size: 13.5px; font-variant-numeric: tabular-nums; color: #7b3fd1; }
+.dpair { display: flex; gap: var(--pad); }
+.dpair figure { margin: 0; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }   /* (the images stand on one line, also when one caption takes two rows) */
+/* Images with a slider under them: one block, so the slider is exactly as wide as the
+   images. "two": two images side by side; "one": one image. */
+.dfit { max-width: 100%; margin: 0 auto; }
+.dfit.two { width: min(100%, calc(2 * min(480px, max(130px, var(--vh) - 390px)) + var(--pad))); }
+.dfit.one { width: min(100%, 560px, max(150px, calc(var(--vh) - 380px))); }
+/* differentiable rendering: photograph and rendering, under them the loss curve, as wide as the two */
+.diffwrap { --dw: min(100%, calc(2 * min(480px, max(160px, var(--vh) - 640px)) + var(--pad))); display: flex; flex-direction: column; align-items: center; }
+.dfit.two.diff, .dcurve { width: var(--dw); max-width: 100%; }
+.dfit.two.diff { margin: 0; }
+.dplot.curve { height: clamp(150px, calc(var(--vh) - 690px), 250px); margin-top: 10px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* a low window with room beside the images: the curve stands to their right */
+@media (max-height: 860px) {
+  @container main (min-width: 700px) {
+    .diffwrap { flex-direction: row; justify-content: center; gap: 28px; }
+    .dfit.two.diff { flex: 0 1 58%; width: auto; max-width: calc(2 * min(340px, max(140px, var(--vh) - 330px)) + var(--pad)); }
+    .dcurve { flex: 1 1 0; min-width: 0; width: auto; max-width: 520px; }
+    .dplot.curve { height: clamp(170px, calc(var(--vh) - 420px), 340px); margin-top: 0; }
+  }
+}
+/* the same in a wide window of middle height (same rules as above): there the images
+   beside the curve are larger than below each other (283 px and more against 221 to
+   340 px), and they do not shrink when the window grows past 860 px */
+@media (min-height: 861px) and (max-height: 980px) {
+  @container main (min-width: 1100px) {
+    .diffwrap { flex-direction: row; justify-content: center; gap: 28px; }
+    .dfit.two.diff { flex: 0 1 58%; width: auto; max-width: calc(2 * min(340px, max(140px, var(--vh) - 330px)) + var(--pad)); }
+    .dcurve { flex: 1 1 0; min-width: 0; width: auto; max-width: 520px; }
+    .dplot.curve { height: clamp(170px, calc(var(--vh) - 420px), 340px); margin-top: 0; }
+  }
+}
+.dplot.curve:focus { outline: none; }
+.dplot.curve:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+/* a row of buttons centred under a demo (paths, play) */
+.dbar.ctr { justify-content: center; margin: 12px 0 0; }
+/* One row of controls under an image or a plot, as wide as it. A slider row has four
+   columns of fixed widths, so that the tracks under things of one width are equal: a slot
+   for the play button or the value, the name of the lower end, the track, the name of
+   the upper end. */
+.ctl { display: grid; grid-template-columns: 72px 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ctl > .toggle { justify-self: start; }
+.ctl input { width: 100%; margin: 0; accent-color: var(--accent); }
+/* exception, the dividing line: the track spans the image, its knob stands under the line */
+.ctl.line { grid-template-columns: minmax(0, 1fr); }
+.ctl.read { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.ctl.read .dinfo { margin: 0; min-height: 4.35em; }
+/* the paths of the triangle: under it, in the middle as the triangle is */
+.dbar.paths { justify-content: center; margin: 10px 0 0; }
+.pset { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* icons of buttons: lines as those of the page's icons, play and pause filled */
+.toggle .gl { display: inline-flex; }
+.toggle .gl svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.toggle .gl .solid { fill: currentColor; stroke-width: 1.4; }
+.toggle.it { display: inline-flex; align-items: center; gap: 6px; }
+.toggle.it .gl svg { width: 15px; height: 15px; }
+.dpair figcaption { font-weight: 600; margin-bottom: 6px; text-align: center; font-variant-numeric: tabular-nums; }
+/* An image of a demo stands in a box of its final size (the renderings are square), so
+   nothing moves when it arrives; the box carries the sign that an image is loading. */
+.imgbox { position: relative; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--bg3); }
+.imgbox canvas { display: block; width: 100%; height: 100%; }
+/* the tint marks the empty box; with the image in it the box is as it was without one */
+.imgbox.got, .wipe.got { background: none; }
+.trimg { max-width: min(512px, calc(var(--vh) - 330px)); margin: 0 auto; }
+.wipe { position: relative; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: ew-resize; user-select: none; -webkit-user-select: none; touch-action: pan-y; background: var(--bg3); }
+.wipe img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; }
+.wipebar { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); pointer-events: none; }
+/* Loading: one sign for every box that shows an image. "loadpill" in the middle of the
+   box while the image that belongs there has not arrived (app.js shows it only after a
+   short wait, so it does not flash when the image is there at once); "loadnote" in the
+   lower left corner while further images of a demo are still being fetched. */
+.loadpill, .loadnote {
+  position: absolute; z-index: 3; display: none; align-items: center; gap: 8px; padding: 4px 11px; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; pointer-events: none;
+}
+.loadpill { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.loadnote { left: 8px; bottom: 8px; max-width: calc(100% - 16px); white-space: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
+.loadpill.on, .loadnote.on { display: flex; }
+.loadpill.on:not(.bad)::before {
+  content: ""; width: 11px; height: 11px; flex: none; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: loadturn 0.9s linear infinite;
+}
+@keyframes loadturn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loadpill.on:not(.bad)::before { animation: none; } }
+/* the image viewer: JERI owns its box, so the signs lie in a layer over it, one cell per viewer */
+.viewwrap { position: relative; }
+.loadlayer { position: absolute; inset: 0; display: flex; gap: 3px; pointer-events: none; }
+.loadlayer > div { position: relative; flex: 1 1 0; min-width: 0; }
+.pair figure { position: relative; }
+.wl { position: absolute; top: 8px; padding: 2px 9px; border-radius: 8px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 13px; font-weight: 600; pointer-events: none; }
+.wl.left { left: 8px; }
+.wl.right { right: 8px; }
+/* Demos where the three-column layout has no room (narrow or low window). The main area
+   decides: wide enough, and plots and controls stand side by side; otherwise one column.
+   In both cases the plot stays in view while the page scrolls under it (sticky), so a
+   slider can be moved with its plot visible. Heights follow the height of the window. */
+@media (max-width: 1180px), (max-height: 560px) {
+  .dgrid.three, .dgrid.sides, .dgrid.tri { grid-template-columns: 1fr; }
+  .dcol + .dcol { border-left: 0; padding-left: 0; border-top: 1px dashed #c9c7e6; padding-top: 12px; }
+  .dplot { height: clamp(150px, calc(var(--vh) - 330px), 340px); }
+  .dplot.tall { height: clamp(150px, calc(var(--vh) - 450px), 520px); }
+  .demo { padding: 12px 12px; }
+  /* metalog distributions: the two plots first, then the coefficients */
+  .dgrid.three { --ph: clamp(130px, calc((var(--vh) - 360px) / 2), 340px); gap: 0 22px; }
+  .dgrid.three .dplot { height: var(--ph); }
+  .dgrid.three .dcol:nth-child(1) { order: 3; border-top: 1px dashed #c9c7e6; padding-top: 10px; margin-top: 8px; }
+  .dgrid.three .dcol:nth-child(n+2) { position: sticky; z-index: 2; background: #fff; border-top: 0; padding-top: 0; }
+  .dgrid.three .dcol:nth-child(2) { top: 0; }
+  .dgrid.three .dcol:nth-child(3) { top: calc(var(--ph) + 30px); }
+  .dgrid.three h3, .dgrid.sides h3 { margin-bottom: 4px; }
+  /* metalog interpolation: the plot with its slider first, then the two sets */
+  .dgrid.sides .dplot { height: clamp(140px, calc(var(--vh) - 470px), 340px); }
+  .dgrid.sides .dcol:nth-child(2) { order: -1; position: sticky; top: 0; z-index: 2; background: #fff; border-top: 0; padding-top: 0; padding-bottom: 8px; }
+  .dgrid.sides .dcol:nth-child(3) { border-top: 1px dashed #c9c7e6; }
+  .dgrid.sides .dcol:nth-child(1) { border-top: 1px dashed #c9c7e6; padding-top: 12px; }
+  .interp { margin-top: 6px; gap: 2px 12px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  /* material interpolation: the image above the triangle, both in view at once */
+  .dgrid.tri { gap: 8px 22px; }
+  .dgrid.tri .dcol + .dcol { order: -1; border-top: 0; padding-top: 0; }
+  /* (the description above the demo takes up to four rows on a phone) */
+  .trimg { max-width: clamp(140px, calc((var(--vh) - 250px) * 0.44), 512px); }
+  .dplot.tri { height: clamp(210px, calc((var(--vh) - 250px) * 0.56), 540px); }
+  @container main (min-width: 640px) {
+    /* the two plots side by side, the coefficients under them in two columns */
+    .dgrid.three { grid-template-columns: 1fr 1fr; --ph: clamp(140px, calc(var(--vh) - 215px), 340px); }
+    .dgrid.three .dcol:nth-child(1) { grid-column: 1 / -1; }
+    .dgrid.three .dcol:nth-child(3) { top: 0; border-left: 1px dashed #c9c7e6; padding-left: 22px; }
+    .dgrid.three .coefs { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 28px; padding-top: 4px; }
+    .dgrid.sides { grid-template-columns: 1fr minmax(250px, 300px); }
+    .dgrid.sides .dplot { height: clamp(140px, calc(var(--vh) - 290px), 340px); }
+    .dgrid.sides .dcol:nth-child(2) { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+    .dgrid.sides .dcol:nth-child(1) { grid-column: 2; grid-row: 1; border-top: 0; padding-top: 0; border-left: 1px dashed #c9c7e6; padding-left: 22px; }
+    .dgrid.sides .dcol:nth-child(3) { grid-column: 2; grid-row: 2; border-left: 1px dashed #c9c7e6; padding-left: 22px; }
+  }
+  @container main (min-width: 560px) {
+    /* triangle and image side by side */
+    .dgrid.tri { grid-template-columns: 1fr 1fr; align-items: center; }
+    .dgrid.tri .dcol { display: contents; }
+    .dplot.tri { grid-column: 1; grid-row: 1; height: auto; aspect-ratio: 1; max-height: clamp(200px, calc(var(--vh) - 128px), 540px); }
+    .dbar.paths { grid-column: 1; grid-row: 2; margin-top: 0; }
+    .trimg { grid-column: 2; grid-row: 1 / span 2; max-width: min(512px, max(150px, calc(var(--vh) - 128px))); }
+  }
+}
+
+/* Slideshow: covers the page after a time without input; the page below stays as it is. */
+.show {
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+  background: var(--bg2); opacity: 0; transition: opacity 0.6s ease; cursor: default;
+}
+.show[hidden] { display: none; }
+.show.on { opacity: 1; }
+.showtop { display: flex; align-items: center; gap: 20px; padding: 20px var(--pad) 0; flex: none; }
+.showlogo { display: block; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1)); }
+.showtitle { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.showtitle .brandtext { font-size: 46px; line-height: 1.1; white-space: normal; }
+.shownames { font-size: 19px; font-weight: 600; color: var(--primary); }
+/* Title and authors start at one line: a letter of Inter begins 0.065 em right of its box
+   (measured: 3 px at 46 px, 1.25 px at 19 px), so the large title stood 1.75 px right of
+   the authors. Each line is moved left by that share of its own size. */
+.showtitle .brandtext, .shownames { margin-left: -0.065em; }
+.showqr { margin-left: auto; display: flex; align-items: center; gap: 16px; text-align: right; font-size: 17px; line-height: 1.5; flex: none; }
+.showqr b { font-weight: 700; }
+/* QR code (with its white margin and border) and TU Wien signet have one size */
+.showqr img, .showtu { display: block; flex: none; box-sizing: border-box; width: var(--showmark, 148px); height: var(--showmark, 148px); }
+/* corner radius of the signet: 28.36 of 283.46 units in its file, a tenth of the side; one shadow for both */
+.showqr img, .showtu { border-radius: calc(var(--showmark, 148px) * 0.1); box-shadow: var(--shadow-md); }
+.showqr img { border: 1px solid var(--line); }
+.showstage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.slide {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.4s ease;   /* app.js waits this long between two pairs */
+}
+.slide.on { opacity: 1; }
+/* a scene: a demo of the page that runs by itself; its plots are sized to the room under the header */
+.slide.scene { padding: 0 var(--pad); }
+/* A slide is built as an entry of the page, centred: title, subtitle 4 px under it, then
+   12 px to the text of a scene and 12 px to the box (the images or the demo). */
+.slidetitle { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; text-align: center; }
+.slidesub { margin: 4px 0 0; font-size: 18px; line-height: 1.4; font-weight: 500; color: #444; text-align: center; }
+.slidetext { margin: 12px 0 0; max-width: 62em; text-align: center; font-size: 17px; line-height: 1.4; color: #333; }
+.slide .pair, .slide.scene .demo { margin-top: 12px; }
+.slide.scene .demo { width: min(100%, 1500px); box-sizing: border-box; pointer-events: none; }
+/* the row of buttons under a demo ("Reset", "Show samples") cannot be used in a scene */
+.slide.scene .demo > .dbar:last-child, .show .dbar.paths, .show .ctl .toggle { display: none; }
+.show .dplot, .show .dgrid.sides .dplot { height: clamp(176px, calc(var(--vh) - 600px), 520px); }
+.show .dplot.tri { height: clamp(240px, calc(var(--vh) - 480px), 540px); }
+.show .trimg { max-width: min(512px, calc(var(--vh) - 450px)); }
+.show .dfit.two { width: min(100%, calc(2 * min(480px, var(--vh) - 480px) + var(--pad))); }
+.show .diffwrap { --dw: min(100%, calc(2 * min(400px, max(160px, var(--vh) - 704px)) + var(--pad))); }
+.show .ctl.read { display: block; }
+.show .ctl.read .dinfo { min-height: 0; }
+.show .dfit.two.diff { width: var(--dw); }
+.show .dplot.curve { height: clamp(150px, calc(var(--vh) - 700px), 250px); }
+@media (max-height: 860px) {     /* (curve beside the images, see .diffwrap) */
+  .show .diffwrap { flex-direction: row; justify-content: center; gap: 28px; }
+  .show .dfit.two.diff { flex: 0 1 50%; width: auto; max-width: calc(2 * min(300px, max(140px, var(--vh) - 500px)) + var(--pad)); }
+  .show .dcurve { flex: 1 1 0; min-width: 0; width: auto; max-width: 560px; }
+  .show .dplot.curve { margin-top: 0; }
+  .show .dplot.curve { height: clamp(170px, calc(var(--vh) - 560px), 300px); }
+}
+.show .dfit.one { width: min(100%, 560px, calc(var(--vh) - 460px)); }
+.pair { display: flex; gap: var(--pad); }
+.pair figure { margin: 0; width: var(--img, 400px); }
+.pair figcaption { font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0 0 8px; text-align: center; }
+.pair img {
+  display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #404040;
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md);
+}
+.showfoot { margin: 0; padding: 0 var(--pad) 14px; flex: none; text-align: center; font-size: 13.5px; color: #555; }
+
+@media (max-width: 860px), (max-height: 560px) {
+  .navtoggle {
+    display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; flex: none;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; box-shadow: var(--shadow-sm);
+  }
+  .navtoggle[aria-expanded="true"] { background: #000; border-color: #000; color: #fff; }
+  :root { --pad: 12px; --boxh: clamp(320px, calc(var(--vh) - 350px), 1000px); }
+  .brand { min-width: 0; }
+  .brandtext { font-size: 22px; }
+  .tu { order: 1; margin-left: auto; }
+  .authors { flex-basis: 100%; order: 2; }
+  .links { flex-basis: 100%; margin-left: 0; order: 3; }
+  .body { position: relative; }
+  .side { display: none; position: absolute; inset: 0 auto 0 0; z-index: 5; width: min(var(--side), 88vw); box-shadow: var(--shadow-lg); }
+  .side.open { display: block; }
+  main { padding-top: 14px; padding-bottom: 24px; }
+  .fighead h1 { font-size: 22px; }
+  .showtop { flex-wrap: wrap; gap: 10px 14px; padding-top: 12px; }
+  .showlogo { width: 52px; height: 52px; }
+  .showtitle .brandtext { font-size: 26px; }
+  .shownames { font-size: 14px; }
+  .showqr { font-size: 14px; }
+  .show { --showmark: 104px; }
+  .tu img { width: 38px; height: 38px; }
+  .slidetitle { font-size: 22px; }
+  .slidesub { font-size: 16px; }
+  .pair figcaption { font-size: 17px; }
+}
+/* Phones (narrow, or low as a phone held sideways): the top bar is one row; authors and
+   buttons are at the top of the menu. The content boxes take the height that is left. */
+.navmeta { display: none; }
+@media (max-width: 600px), (max-height: 560px) {
+  :root { --boxh: clamp(200px, calc(var(--vh) - 135px), 1000px); }
+  .caption { text-align: left; hyphens: manual; -webkit-hyphens: manual; }   /* (justified lines are too short here) */
+  .top { flex-wrap: nowrap; align-items: center; gap: 10px; padding: 6px var(--pad); }
+  .top .authors, .top .links { display: none; }
+  .navtoggle { width: 36px; height: 36px; }
+  .brand { gap: 8px; }
+  .brand img { width: 34px; height: 34px; }
+  .brandtext { font-size: 19px; line-height: 34px; overflow: hidden; text-overflow: ellipsis; }
+  .tu img { width: 32px; height: 32px; }
+  .navmeta { display: block; padding: 12px var(--pad) 14px; border-bottom: 1px solid var(--line); }
+  .navmeta .authors { font-size: 14px; line-height: 1.5; }
+  .navmeta .links { margin-top: 10px; gap: 6px; }
+  .navmeta .btn { font-size: 13.5px; padding: 6px 11px; }
+  main { padding-top: 10px; }
+  /* phone: the title over the full width, subtitle and buttons share the row under it */
+  .fighead { margin-bottom: 8px; gap: 0 12px; grid-template-areas: "title title" "sub tools"; align-items: center; }
+  .headright { margin-top: 6px; }
+  .fighead h1 { font-size: 19px; }
+  .fighead .sel { font-size: 14px; }
+  .under { margin-top: 8px; font-size: 13px; }
+  .dfit.two { width: min(100%, calc(2 * min(480px, max(120px, var(--vh) - 200px)) + var(--pad))); }
+  .dfit.one { width: min(100%, 560px, max(150px, calc(var(--vh) - 170px))); }
+  .ctl { margin-top: 8px; }
+  .dplot.tall { height: clamp(150px, calc(var(--vh) - 300px), 520px); }
+}
+/* A narrow phone: the buttons need the width, so the subtitle has its own row above them */
+@media (max-width: 600px) {
+  .fighead { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "sub" "tools"; }
+}
+/* A phone held sideways: the subtitle shares the row of the buttons and costs no height */
+@media (max-height: 560px) and (min-width: 601px) {
+  .fighead.sub ~ .viewwrap #viewer, .fighead.sub ~ .vecbox { height: var(--boxh); }
+}
+/* A low window (phone held sideways): the slideshow with a small header */
+@media (max-height: 560px) {
+  .showtop { flex-wrap: nowrap; gap: 12px; padding-top: 8px; }
+  .showlogo { width: 40px; height: 40px; }
+  .showtitle { gap: 2px; }
+  .showtitle .brandtext { font-size: 21px; }
+  .shownames { font-size: 12.5px; }
+  .shownames .anote { display: none; }
+  .showqr { font-size: 12px; gap: 10px; }
+  .show { --showmark: 58px; }
+  .slidetitle { font-size: 16px; }
+  .slidesub { margin-top: 2px; font-size: 13px; }
+  .slide .pair { margin-top: 6px; }
+  .pair figcaption { font-size: 14px; margin-bottom: 4px; }
+  .showfoot { padding-bottom: 6px; font-size: 12px; }
+}
+/* Touch screens: controls high enough for a finger */
+@media (pointer: coarse) {
+  .coef input, .ctl input { height: 34px; }
+  .coefs { gap: 0; }
+  .toggle { min-height: 38px; }
+  .dbar.pre .toggle { min-height: 36px; padding: 2px 11px; }
+  .step a, .toggle.ib { width: 44px; height: 40px; }
+  #viewer a.sc-EHOje { padding-top: .55em; padding-bottom: .55em; }
+  .side a.fig, .side h2 a.navtop { padding-top: 9px; padding-bottom: 9px; }
+  .side a.sub { padding-top: 8px; padding-bottom: 8px; }
+}
+@media (max-width: 480px) {   /* phone: address, QR code and signet stay on one row */
+  .show { --showmark: 76px; }
+}
