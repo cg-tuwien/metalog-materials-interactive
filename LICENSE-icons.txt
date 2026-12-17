@@ -1,0 +1,6 @@
+Icons in the buttons of this page
+
+file-pdf, github, home: Font Awesome Free 5.15.1 by @fontawesome, https://fontawesome.com
+  Licence of the icons: CC BY 4.0, https://fontawesome.com/license/free
+doi: Academicons 1 by James Walsh, https://jpswalsh.github.io/academicons/
+  Licence: SIL Open Font License 1.1
